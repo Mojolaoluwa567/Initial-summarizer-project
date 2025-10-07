@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="public/images/favicon.png" />
+
+    <title>AI Text Summarizer</title>
+
+    <!-- Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Space+Grotesk:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <video autoplay muted loop playsinline id="bg-video">
+      <source src="video/backgroundvideo.mp4" type="video/mp4" />
+      Your browser does not support the video tag.
+    </video>
+
+    <main class="page">
+      <header class="title">
+        <h1>AI Text Summarizer</h1>
+      </header>
+
+      <section class="card">
+        <div class="card-inner">
+          <!-- Left column: Original (input textarea) -->
+          <div class="panel panel-left">
+            <div class="panel-header">Original</div>
+            <textarea
+              id="originalInput"
+              class="input-area"
+              placeholder="Paste your text here..."
+            ></textarea>
+          </div>
+
+          <!-- Right column: Summary (output) -->
+          <div class="panel panel-right">
+            <div class="panel-header">Summary</div>
+            <div id="summaryOutput" class="output-area">
+              Your summary will appear here.
+            </div>
+
+            <div class="controls">
+              <label for="lengthSelect" class="label">Summary length</label>
+              <select id="lengthSelect" class="length-select">
+                <option value="short">Short — 1–2 lines</option>
+                <option value="medium" selected>Medium — 1 paragraph</option>
+                <option value="detailed">Detailed — longer</option>
+              </select>
+            </div>
+
+            <div id="stats" class="stats">
+              <div>
+                <strong>Original:</strong>
+                <span id="originalCount">0</span> words
+              </div>
+              <div>
+                <strong>Summary:</strong> <span id="summaryCount">0</span> words
+              </div>
+              <div>
+                <strong>Compression:</strong> <span id="compression">0</span>%
+              </div>
+              <div>
+                <strong>Reading time:</strong>
+                <span id="readingTime">0</span> min
+              </div>
+            </div>
+
+            <div class="actions">
+              <button id="copySummary" class="btn small">Copy</button>
+              <button id="downloadSummary" class="btn small muted">
+                Download .txt
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating action: Summarize button -->
+      </section>
+
+      <article>
+        <div class="light-button">
+          <button id="summarizeBtn" class="summarize-btn">
+            <div class="light-holder">
+              <div class="dot"></div>
+              <div class="light"></div>
+            </div>
+            <div class="button-holder">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                role="img"
+              >
+                <path d="M4 4h16v2H4V4zm0 6h16v2H4v-2zm0 6h16v2H4v-2z"></path>
+              </svg>
+              <p>Summarize</p>
+            </div>
+          </button>
+        </div>
+      </article>
+
+      <footer class="foot">
+        <small>MADEBYJAY</small>
+      </footer>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>

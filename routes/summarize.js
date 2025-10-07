@@ -1,0 +1,36 @@
+const express = require("express");
+const router = express.Router();
+const { summarizeText } = require("../services/summarizer");
+
+router.post("/summarize", async (req, res) => {
+  try {
+    const { text, maxLength } = req.body;
+    console.log("Received text:", text);
+
+    if (!text) {
+      return res.status(400).json({ error: "Text is required" });
+    }
+
+    // ✅ Convert length label to number
+    let finalLength;
+    if (maxLength === "short") finalLength = 50;
+    else if (maxLength === "medium") finalLength = 120;
+    else finalLength = 250;
+
+    const summary = await summarizeText(text, finalLength);
+    console.log("Summary generated:", summary);
+
+    res.json({ summary });
+  } catch (error) {
+    console.error("Error in /summarize route:", error);
+    res
+      .status(500)
+      .json({ error: "Message is too long or summarization failed." });
+  }
+});
+
+router.get("/ping", (req, res) => {
+  res.json({ message: "Ping route works ✅" });
+});
+
+module.exports = router;
