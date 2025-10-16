@@ -246,7 +246,7 @@ body {
 }
 
 .summarize-btn .button-holder p {
-  margin-right: 300px;
+  margin-left: -1rem;
 }
 
 /* ✨ Hover animation */
@@ -321,5 +321,26 @@ body {
   }
   .panel {
     min-height: 260px;
+  }
+}
+
+/* ==========================================
+   Extra Small Devices: Mobile Phones (up to 480px)
+   ========================================== */
+@media (max-width: 480px) {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  main {
+    zoom: 0.9;
+  }
+
+  .summarize-btn .button-holder {
+    width: 300px;
+  }
+  .summarize-btn .button-holder p {
+    margin-left: 10px;
   }
 }

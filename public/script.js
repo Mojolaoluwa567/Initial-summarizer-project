@@ -8,16 +8,16 @@
 ================================= */
 
 // 🔹 Grabbing DOM elements
-const originalInput = document.getElementById("originalInput"); // Text input area
-const summaryOutput = document.getElementById("summaryOutput"); // Where summary appears
-const summarizeBtn = document.getElementById("summarizeBtn"); // Main summarize button
-const lengthSelect = document.getElementById("lengthSelect"); // Short/Medium/Detailed choice
+const originalInput = document.getElementById("originalInput");
+const summaryOutput = document.getElementById("summaryOutput");
+const summarizeBtn = document.getElementById("summarizeBtn");
+const lengthSelect = document.getElementById("lengthSelect"); // Short / Medium / Long
 
-// 🔹 Stats display elements
-const originalCountEl = document.getElementById("originalCount"); // Original word count
-const summaryCountEl = document.getElementById("summaryCount"); // Summary word count
-const compressionEl = document.getElementById("compression"); // Compression %
-const readingTimeEl = document.getElementById("readingTime"); // Estimated reading time
+// 🔹 Stats display
+const originalCountEl = document.getElementById("originalCount");
+const summaryCountEl = document.getElementById("summaryCount");
+const compressionEl = document.getElementById("compression");
+const readingTimeEl = document.getElementById("readingTime");
 
 // 🔹 Copy & Download buttons
 const copyBtn = document.getElementById("copySummary");
@@ -25,7 +25,6 @@ const downloadBtn = document.getElementById("downloadSummary");
 
 /* ================================
    FUNCTION: calculateStats()
-   Calculates word counts, compression, reading time
 ================================= */
 function calculateStats(original, summary) {
   const clean = (s) => (s || "").trim();
@@ -36,13 +35,12 @@ function calculateStats(original, summary) {
   const compression = originalWords
     ? ((summaryWords / originalWords) * 100).toFixed(1)
     : 0;
-  const readingTime = (summaryWords / 200).toFixed(2); // ~200 words/min reading speed
+  const readingTime = (summaryWords / 200).toFixed(2); // ~200 words/min
   return { originalWords, summaryWords, compression, readingTime };
 }
 
 /* ================================
    FUNCTION: setLoading()
-   Updates button state while summarizing
 ================================= */
 function setLoading(isLoading) {
   const buttonHolder = summarizeBtn.querySelector(".button-holder");
@@ -61,18 +59,7 @@ function setLoading(isLoading) {
 }
 
 /* ================================
-   FUNCTION: mapLengthToNumber()
-   Converts dropdown selection into max summary length
-================================= */
-function mapLengthToNumber(value) {
-  if (value === "short") return 50;
-  if (value === "medium") return 120;
-  return 250; // detailed
-}
-
-/* ================================
    FUNCTION: performSummarize()
-   Main function: sends text to backend and updates UI
 ================================= */
 async function performSummarize() {
   const text = originalInput.value.trim();
@@ -81,16 +68,29 @@ async function performSummarize() {
     return;
   }
 
-  // Warn if text is too long
-  const approxWords = text.split(/\s+/).length;
-  if (approxWords > 2000) {
+  const wordCount = text.split(/\s+/).length;
+
+  // 🟢 New: skip summarization for short text
+  if (wordCount <= 50) {
+    summaryOutput.textContent =
+      "🟢 Text is short enough; no summarization needed.";
+    const stats = calculateStats(text, text);
+    originalCountEl.textContent = stats.originalWords;
+    summaryCountEl.textContent = stats.summaryWords;
+    compressionEl.textContent = stats.compression + "%";
+    readingTimeEl.textContent = stats.readingTime + " min";
+    return;
+  }
+
+  // 🟢 Warn if too long
+  if (wordCount > 2000) {
     const proceed = confirm(
-      "⚠️ The text is very long and may take a while to summarize. Continue?"
+      "⚠️ The text is very long and may take a while. Continue?"
     );
     if (!proceed) return;
   }
 
-  const maxLength = mapLengthToNumber(lengthSelect.value);
+  const maxLength = lengthSelect.value; // 🟢 Just send the selected label
 
   // Show loading state
   setLoading(true);
@@ -98,27 +98,24 @@ async function performSummarize() {
     "<div class='loader'></div> Summarizing your text...";
 
   try {
-    // 🔹 Send request to backend API
     const res = await fetch("/api/summarize", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, maxLength }),
+      body: JSON.stringify({ text, maxLength }), // 🟢 Send "short" | "medium" | "long"
     });
 
     const data = await res.json();
 
-    // 🔹 Handle errors
     if (!res.ok || data.error) {
       summaryOutput.textContent = data.error || "❌ Server error. Try again.";
       setLoading(false);
       return;
     }
 
-    // 🔹 Update summary text
     const summary = data.summary || "⚠️ No summary generated.";
-    summaryOutput.textContent = summary; // ✅ Plain text appears again
+    summaryOutput.textContent = summary;
 
-    // 🔹 Update statistics
+    // Update statistics
     const s = calculateStats(text, summary);
     originalCountEl.textContent = s.originalWords;
     summaryCountEl.textContent = s.summaryWords;
@@ -128,7 +125,6 @@ async function performSummarize() {
     summaryOutput.textContent = "❌ Unable to connect to server.";
     console.error("Summarize error:", err);
   } finally {
-    // ✅ Always restore button state
     setLoading(false);
   }
 }
@@ -168,11 +164,9 @@ downloadBtn.addEventListener("click", () => {
 ================================= */
 summarizeBtn.addEventListener("click", performSummarize);
 
-// Ctrl + Enter keyboard shortcut to summarize
+// Ctrl + Enter keyboard shortcut
 originalInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
-    performSummarize();
-  }
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) performSummarize();
 });
 
 /* ================================
